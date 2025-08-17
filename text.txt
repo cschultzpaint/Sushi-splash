@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sushi Slash</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #111; touch-action: none; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// Load images
+const knifeImg = new Image();
+knifeImg.src = "knife.png";
+
+const tunaImg = new Image();
+tunaImg.src = "tuna.png";
+
+// Game objects
+let knife = { x: canvas.width / 2, y: canvas.height / 2 };
+let tuna = { x: Math.random() * canvas.width, y: -80, size: 60, speed: 4 };
+let slashed = false;
+let score = 0;
+let splashTimer = 0;
+
+// Input handling
+canvas.addEventListener("mousemove", e => {
+  knife.x = e.clientX;
+  knife.y = e.clientY;
+});
+canvas.addEventListener("touchmove", e => {
+  const touch = e.touches[0];
+  knife.x = touch.clientX;
+  knife.y = touch.clientY;
+});
+
+// Draw knife
+function drawKnife() {
+  ctx.drawImage(knifeImg, knife.x - 50, knife.y - 10, 100, 20);
+}
+
+// Draw tuna
+function drawTuna() {
+  if (!slashed) {
+    ctx.drawImage(tunaImg, tuna.x - tuna.size, tuna.y - tuna.size, tuna.size * 2, tuna.size * 2);
+  }
+}
+
+// Draw splash effect
+function drawSplash() {
+  if (splashTimer > 0) {
+    ctx.fillStyle = "rgba(255, 0, 0, 0.5)";
+    ctx.beginPath();
+    ctx.arc(tuna.x, tuna.y, 40, 0, Math.PI * 2);
+    ctx.fill();
+    splashTimer--;
+  }
+}
+
+// Collision detection
+function checkCollision() {
+  const dx = knife.x - tuna.x;
+  const dy = knife.y - tuna.y;
+  const distance = Math.sqrt(dx * dx + dy * dy);
+  if (distance < 60 && !slashed) {
+    slashed = true;
+    score++;
+    splashTimer = 10;
+    setTimeout(resetTuna, 500);
+  }
+}
+
+// Reset tuna
+function resetTuna() {
+  tuna.x = Math.random() * canvas.width;
+  tuna.y = -80;
+  slashed = false;
+}
+
+// Draw score
+function drawScore() {
+  ctx.fillStyle = "white";
+  ctx.font = "24px Arial";
+  ctx.fillText("Score: " + score, 20, 40);
+}
+
+// Game loop
+function update() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawKnife();
+  drawTuna();
+  drawSplash();
+  drawScore();
+  if (!slashed) {
+    tuna.y += tuna.speed;
+    checkCollision();
+  }
+  requestAnimationFrame(update);
+}
+
+update();
+</script>
+</body>
+</html>
